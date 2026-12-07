@@ -496,36 +496,45 @@
         font-family: "Arial Black", "Verdana", sans-serif;
       }
 
-      /* Стили для зрительной памяти */
-      .memory-items-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 12px;
-        width: 100%;
-      }
-
-      .memory-item-card {
+      /* Стили для подсчета букв */
+      .count-box {
         background-color: var(--bg-soft);
         border: 2px solid var(--border-strong);
         border-radius: var(--radius-btn);
-        padding: 20px 10px;
+        padding: 24px 20px;
+        text-align: center;
+        font-size: 32px;
+        font-weight: 700;
+        letter-spacing: 6px;
+        line-height: 1.8;
+        word-break: break-word;
+        color: var(--text-main);
+      }
+
+      /* Стили для вопросов с пропуском (English) */
+      .english-sentence-box {
+        background-color: var(--bg-soft);
+        border: 1.5px solid var(--border-subtle);
+        border-radius: 16px;
+        padding: 20px;
         display: flex;
         flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        text-align: center;
+        gap: 16px;
       }
 
-      .memory-item-emoji {
-        font-size: 48px;
-        line-height: 1;
-      }
-
-      .memory-item-text {
+      .english-sentence-text {
         font-size: 24px;
-        font-weight: 700;
+        line-height: 1.5;
+        font-weight: 600;
         color: var(--text-main);
+        font-family: "PT Sans", "Verdana", "Arial", sans-serif;
+      }
+
+      .english-translation-text {
+        font-size: 20px;
+        line-height: 1.45;
+        color: var(--text-muted);
+        font-style: italic;
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -1023,115 +1032,20 @@
           });
         }
 
-        // --- Категория 2: Внимание (3 типа заданий) ---
-        function generateAttentionStroop(rng) {
-          var colors = [
-            { name: "КРАСНЫЙ", hex: "#D32F2F" },
-            { name: "СИНИЙ", hex: "#1976D2" },
-            { name: "ЗЕЛЁНЫЙ", hex: "#388E3C" },
-            { name: "ЖЁЛТЫЙ", hex: "#F9A825" }
-          ];
-          // Перемешиваем цвета для вариантов ответа
-          var shuffledColors = shuffleArray(rng, colors);
-          
-          // Выбираем слово (meaning) и цвет чернил (ink), они должны отличаться
-          var wordColor = shuffledColors[randInt(rng, 0, 3)];
-          var inkColor = shuffledColors[randInt(rng, 0, 3)];
-          while (wordColor.name === inkColor.name) {
-            inkColor = shuffledColors[randInt(rng, 0, 3)];
-          }
-
-          var promptText = "Нажмите на кнопку с ЦВЕТОМ БУКВ, а не со смыслом слова";
-          
-          return {
-            type: "stroop",
-            category: "Внимание (Струп)",
-            prompt: promptText,
-            speechSegments: [{ text: promptText, lang: "ru-RU" }],
-            wordText: wordColor.name,
-            wordColorHex: inkColor.hex,
-            options: shuffledColors.map(function (c) { return c.name; }),
-            optionColors: shuffledColors.map(function (c) { return c.hex; }), // Для возможной стилизации кнопок
-            correctIndex: shuffledColors.indexOf(inkColor),
-            explanation: "Слово «" + wordColor.name + "» написано " + inkColor.name.toLowerCase() + " цветом. Правильный ответ — " + inkColor.name + "."
-          };
-        }
-
-        function generateAttentionMemory(rng) {
-          var pool = [
-            { emoji: "🔑", name: "Ключ" },
-            { emoji: "🍎", name: "Яблоко" },
-            { emoji: "☂️", name: "Зонт" },
-            { emoji: "📚", name: "Книга" },
-            { emoji: "⌚", name: "Часы" },
-            { emoji: "🔔", name: "Колокольчик" },
-            { emoji: "🌳", name: "Дерево" },
-            { emoji: "🏠", name: "Дом" },
-            { emoji: "🚗", name: "Машина" },
-            { emoji: "🐱", name: "Кошка" }
-          ];
-          
-          // Выбираем 5 предметов (4 для показа, 1 для отвлечения)
-          var selected = shuffleArray(rng, pool).slice(0, 5);
-          var shown = selected.slice(0, 4);
-          var hidden = selected[4]; // Этот предмет не показываем
-          
-          // Случайно выбираем тип вопроса: 
-          // 0 - какого предмета не было
-          // 1 - какой предмет стоял вторым (или третьим/четвертым)
-          var questionType = randInt(rng, 0, 1);
-          
-          var promptText = "";
-          var correctIdx = -1;
-          var options = [];
-          var explanation = "";
-          
-          if (questionType === 0) {
-            // Вопрос: какого предмета НЕ было
-            promptText = "Какого предмета НЕ было на экране?";
-            var distractors = pool.filter(function(p) { 
-              return !shown.some(function(s) { return s.name === p.name; }) && p.name !== hidden.name;
-            });
-            var extraDistractors = shuffleArray(rng, distractors).slice(0, 2);
-            options = shuffleArray(rng, [hidden.name].concat(extraDistractors.map(function(d){return d.name;})));
-            correctIdx = options.indexOf(hidden.name);
-            explanation = "Предмета «" + hidden.name + "» не было на экране. Были показаны: " + shown.map(function(s){return s.emoji + " " + s.name;}).join(", ") + ".";
-          } else {
-            // Вопрос: какой предмет стоял вторым (или N-ным)
-            var position = randInt(rng, 1, 4); // 1-based
-            var correctItem = shown[position - 1];
-            promptText = "Какой предмет стоял " + position + "-м по счёту?";
-            
-            var otherItems = shown.filter(function(s) { return s.name !== correctItem.name; });
-            var extraOpts = shuffleArray(rng, [hidden].concat(otherItems)).slice(0, 3);
-            options = shuffleArray(rng, [correctItem.name].concat(extraOpts.map(function(e){return e.name;})));
-            correctIdx = options.indexOf(correctItem.name);
-            explanation = "На " + position + "-м месте стоял предмет «" + correctItem.name + "» " + correctItem.emoji + ". Показанные предметы: " + shown.map(function(s){return s.emoji + " " + s.name;}).join(", ") + ".";
-          }
-
-          return {
-            type: "memory",
-            category: "Внимание (Память)",
-            prompt: "Запомните предметы, затем ответьте на вопрос.",
-            speechSegments: [{ text: "Запомните предметы, затем ответьте на вопрос.", lang: "ru-RU" }],
-            memoryItems: shown,
-            memoryPrompt: promptText,
-            options: options,
-            correctIndex: correctIdx,
-            explanation: explanation
-          };
-        }
-
+        // --- Категория 2: Внимание (3 типа заданий, все на одном экране) ---
         function generateAttentionHardGrid(rng) {
           var gridTypes = [
             // Числа
+            { base: "7482", target: "7842", descBasePlural: "чисел «7482»", descTargetPlural: "чисел «7842»", descBase: "число «7482»", descTarget: "число «7842»" },
+            { base: "5916", target: "5196", descBasePlural: "чисел «5916»", descTargetPlural: "чисел «5196»", descBase: "число «5916»", descTarget: "число «5196»" },
             { base: "8942", target: "8492", descBasePlural: "чисел «8942»", descTargetPlural: "чисел «8492»", descBase: "число «8942»", descTarget: "число «8492»" },
-            { base: "5731", target: "5371", descBasePlural: "чисел «5731»", descTargetPlural: "чисел «5371»", descBase: "число «5731»", descTarget: "число «5371»" },
-            { base: "7369", target: "7639", descBasePlural: "чисел «7369»", descTargetPlural: "чисел «7639»", descBase: "число «7369»", descTarget: "число «7639»" },
             // Слова
+            { base: "КОЛОС", target: "ГОЛОС", descBasePlural: "слов «КОЛОС»", descTargetPlural: "слов «ГОЛОС»", descBase: "слово «КОЛОС»", descTarget: "слово «ГОЛОС»" },
             { base: "ЛАПА", target: "ЛИПА", descBasePlural: "слов «ЛАПА»", descTargetPlural: "слов «ЛИПА»", descBase: "слово «ЛАПА»", descTarget: "слово «ЛИПА»" },
-            { base: "КОТ", target: "ТОК", descBasePlural: "слов «КОТ»", descTargetPlural: "слов «ТОК»", descBase: "слово «КОТ»", descTarget: "слово «ТОК»" },
-            { base: "СОН", target: "НОС", descBasePlural: "слов «СОН»", descTargetPlural: "слов «НОС»", descBase: "слово «СОН»", descTarget: "слово «НОС»" }
+            { base: "СОН", target: "НОС", descBasePlural: "слов «СОН»", descTargetPlural: "слов «НОС»", descBase: "слово «СОН»", descTarget: "слово «НОС»" },
+            // Буквы
+            { base: "Щ", target: "Ш", descBasePlural: "букв «Щ»", descTargetPlural: "букв «Ш»", descBase: "букву «Щ»", descTarget: "букву «Ш»" },
+            { base: "Ъ", target: "Ь", descBasePlural: "букв «Ъ»", descTargetPlural: "букв «Ь»", descBase: "букву «Ъ»", descTarget: "букву «Ь»" }
           ];
           
           var pair = shuffleArray(rng, gridTypes)[0];
@@ -1163,12 +1077,110 @@
           };
         }
 
+        function generateAttentionCounting(rng) {
+          // Выбираем набор символов: 3-4 разных
+          var poolSets = [
+            { chars: ["Р", "П", "Б", "В"], target: "Р" },
+            { chars: ["К", "М", "Н", "Л"], target: "К" },
+            { chars: ["С", "О", "Е", "А"], target: "С" },
+            { chars: ["Т", "Г", "Д", "У"], target: "Т" },
+            { chars: ["5", "6", "8", "9"], target: "5" },
+            { chars: ["2", "3", "5", "7"], target: "2" }
+          ];
+          
+          var set = poolSets[randInt(rng, 0, poolSets.length - 1)];
+          var target = set.target;
+          var others = set.chars.filter(function(c) { return c !== target; });
+          
+          var totalLen = randInt(rng, 18, 20);
+          var targetCount = randInt(rng, 4, Math.min(8, totalLen - 4));
+          
+          // Создаём массив с нужным количеством target и остальными
+          var sequence = [];
+          for (var i = 0; i < targetCount; i++) {
+            sequence.push(target);
+          }
+          while (sequence.length < totalLen) {
+            sequence.push(others[randInt(rng, 0, others.length - 1)]);
+          }
+          
+          // Перемешиваем
+          sequence = shuffleArray(rng, sequence);
+          
+          // Собираем строку с пробелами
+          var sequenceStr = sequence.join("  ");
+          
+          var promptText = "Посчитайте внимательно: сколько раз в этой строке встречается " + (isNaN(parseInt(target, 10)) ? "буква" : "цифра") + " «" + target + "»?";
+          
+          // Варианты ответа: правильный + 3 близких
+          var correctIdx = 0;
+          var opts = [targetCount];
+          var offsets = shuffleArray(rng, [-2, -1, 1, 2, 3, -3]);
+          for (var j = 0; j < offsets.length && opts.length < 4; j++) {
+            var val = targetCount + offsets[j];
+            if (val > 0 && opts.indexOf(val) === -1) {
+              opts.push(val);
+            }
+          }
+          while (opts.length < 4) {
+            opts.push(targetCount + opts.length + 1);
+          }
+          
+          var shuffledOpts = shuffleArray(rng, opts);
+          correctIdx = shuffledOpts.indexOf(targetCount);
+          
+          return {
+            type: "counting",
+            category: "Внимание (Счёт)",
+            prompt: promptText,
+            speechSegments: [{ text: promptText, lang: "ru-RU" }],
+            sequenceStr: sequenceStr,
+            targetChar: target,
+            options: shuffledOpts,
+            correctIndex: correctIdx,
+            explanation: "В строке " + targetCount + " раз встречается " + (isNaN(parseInt(target, 10)) ? "буква" : "цифра") + " «" + target + "»."
+          };
+        }
+
+        function generateAttentionStroop(rng) {
+          var colors = [
+            { name: "КРАСНЫЙ", hex: "#D32F2F" },
+            { name: "СИНИЙ", hex: "#1976D2" },
+            { name: "ЗЕЛЁНЫЙ", hex: "#388E3C" },
+            { name: "ЖЁЛТЫЙ", hex: "#F9A825" }
+          ];
+          // Перемешиваем цвета для вариантов ответа
+          var shuffledColors = shuffleArray(rng, colors);
+          
+          // Выбираем слово (meaning) и цвет чернил (ink), они должны отличаться
+          var wordColor = shuffledColors[randInt(rng, 0, 3)];
+          var inkColor = shuffledColors[randInt(rng, 0, 3)];
+          while (wordColor.name === inkColor.name) {
+            inkColor = shuffledColors[randInt(rng, 0, 3)];
+          }
+
+          var promptText = "Нажмите на кнопку с ЦВЕТОМ БУКВ, а не со смыслом слова";
+          
+          return {
+            type: "stroop",
+            category: "Внимание (Струп)",
+            prompt: promptText,
+            speechSegments: [{ text: promptText, lang: "ru-RU" }],
+            wordText: wordColor.name,
+            wordColorHex: inkColor.hex,
+            options: shuffledColors.map(function (c) { return c.name; }),
+            optionColors: shuffledColors.map(function (c) { return c.hex; }),
+            correctIndex: shuffledColors.indexOf(inkColor),
+            explanation: "Слово «" + wordColor.name + "» написано " + inkColor.name.toLowerCase() + " цветом. Правильный ответ — " + inkColor.name + "."
+          };
+        }
+
         function generateAttentionQuestions(rng) {
           // Выбираем 2 случайных типа из трех
           var allTypes = [
-            generateAttentionStroop,
-            generateAttentionMemory,
-            generateAttentionHardGrid
+            generateAttentionHardGrid,
+            generateAttentionCounting,
+            generateAttentionStroop
           ];
           var shuffledTypes = shuffleArray(rng, allTypes);
           var pickedTypes = shuffledTypes.slice(0, 2);
@@ -1180,7 +1192,7 @@
 
         // --- Категория 3: Кругозор (35 встроенных вопросов) ---
         var TRIVIA_BANK = [
-          // 15 продвинутых вопросов (предоставлены пользователем)
+          // 15 продвинутых вопросов
           {
             question: "Кто автор романа «Мастер и Маргарита», над которым писатель работал до последних дней жизни?",
             options: ["Михаил Булгаков", "Борис Пастернак", "Александр Солженицын", "Владимир Набоков"],
@@ -1411,73 +1423,512 @@
           });
         }
 
-        // --- Категория 4: Базовый английский (35 практических фраз) ---
-        var ENGLISH_BANK = [
-          { en: "How much does it cost?", ru: "Сколько это стоит?" },
-          { en: "Excuse me, where is the nearest pharmacy?", ru: "Извините, где ближайшая аптека?" },
-          { en: "I feel much better today.", ru: "Сегодня я чувствую себя намного лучше." },
-          { en: "Could you help me, please?", ru: "Не могли бы вы мне помочь, пожалуйста?" },
-          { en: "I would like a cup of tea.", ru: "Я хотел бы чашку чая." },
-          { en: "Where is the bus stop?", ru: "Где автобусная остановка?" },
-          { en: "I don't understand.", ru: "Я не понимаю." },
-          { en: "Please speak more slowly.", ru: "Пожалуйста, говорите помедленнее." },
-          { en: "What time is it now?", ru: "Который сейчас час?" },
-          { en: "I need a doctor.", ru: "Мне нужен врач." },
-          { en: "Thank you very much.", ru: "Большое спасибо." },
-          { en: "You are welcome.", ru: "Пожалуйста (в ответ на благодарность)." },
-          { en: "Good morning!", ru: "Доброе утро!" },
-          { en: "Good evening!", ru: "Добрый вечер!" },
-          { en: "See you later.", ru: "До скорой встречи." },
-          { en: "How are you?", ru: "Как вы поживаете?" },
-          { en: "I am fine, thank you.", ru: "Я в порядке, спасибо." },
-          { en: "What is your name?", ru: "Как вас зовут?" },
-          { en: "My name is Anna.", ru: "Меня зовут Анна." },
-          { en: "Nice to meet you.", ru: "Приятно познакомиться." },
-          { en: "I am from Russia.", ru: "Я из России." },
-          { en: "Where are you from?", ru: "Откуда вы?" },
-          { en: "Can you repeat that, please?", ru: "Не могли бы вы повторить это, пожалуйста?" },
-          { en: "I am sorry.", ru: "Простите." },
-          { en: "It's okay.", ru: "Всё в порядке." },
-          { en: "Have a nice day!", ru: "Хорошего дня!" },
-          { en: "I would like to pay, please.", ru: "Я хотел бы оплатить, пожалуйста." },
-          { en: "Where is the restroom?", ru: "Где туалет?" },
-          { en: "I am hungry.", ru: "Я голоден (голодна)." },
-          { en: "I am thirsty.", ru: "Я хочу пить." },
-          { en: "This is very tasty.", ru: "Это очень вкусно." },
-          { en: "What do you recommend?", ru: "Что вы посоветуете?" },
-          { en: "I need some medicine.", ru: "Мне нужно лекарство." },
-          { en: "Call an ambulance, please!", ru: "Вызовите скорую помощь, пожалуйста!" },
-          { en: "I have a headache.", ru: "У меня болит голова." }
+        // --- Категория 4: Базовый английский (30 продвинутых заданий) ---
+        // Формат 1: Fill in the Blank (предлоги, артикли, лексика)
+        var ENGLISH_FILL_BANK = [
+          {
+            sentence: "She goes to the park ___ Sunday.",
+            translation: "Она ходит в парк по воскресеньям.",
+            options: ["on", "in", "at", "to"],
+            correct: "on",
+            explanation: "С днями недели (Sunday) используется предлог «on»: on Sunday, on Monday."
+          },
+          {
+            sentence: "I have been living here ___ 2010.",
+            translation: "Я живу здесь с 2010 года.",
+            options: ["since", "for", "from", "during"],
+            correct: "since",
+            explanation: "«Since» используется с конкретным моментом в прошлом (2010, last year), «for» — с периодом (for 10 years)."
+          },
+          {
+            sentence: "He is very good ___ playing the piano.",
+            translation: "Он очень хорошо играет на пианино.",
+            options: ["at", "in", "on", "for"],
+            correct: "at",
+            explanation: "Устойчивое выражение: «to be good at something» — быть хорошим в чём-то."
+          },
+          {
+            sentence: "We arrived ___ the airport at 6 AM.",
+            translation: "Мы прибыли в аэропорт в 6 утра.",
+            options: ["at", "in", "to", "on"],
+            correct: "at",
+            explanation: "С конкретными местами (airport, station, home) используется предлог «at»."
+          },
+          {
+            sentence: "I am looking forward ___ hearing from you.",
+            translation: "Я с нетерпением жду вашего ответа.",
+            options: ["to", "for", "at", "on"],
+            correct: "to",
+            explanation: "«Look forward to» — устойчивое выражение, после «to» глагол стоит в форме -ing."
+          },
+          {
+            sentence: "She is interested ___ learning Chinese.",
+            translation: "Она интересуется изучением китайского языка.",
+            options: ["in", "on", "at", "for"],
+            correct: "in",
+            explanation: "«Interested in» — устойчивое выражение: интересоваться чем-либо."
+          },
+          {
+            sentence: "The meeting is ___ Monday morning.",
+            translation: "Встреча в понедельник утром.",
+            options: ["on", "in", "at", "by"],
+            correct: "on",
+            explanation: "С днями недели и конкретными датами используется «on»: on Monday morning."
+          },
+          {
+            sentence: "I need to apologize ___ being late.",
+            translation: "Мне нужно извиниться за опоздание.",
+            options: ["for", "of", "about", "to"],
+            correct: "for",
+            explanation: "«Apologize for something» — извиняться за что-либо."
+          },
+          {
+            sentence: "This book belongs ___ my sister.",
+            translation: "Эта книга принадлежит моей сестре.",
+            options: ["to", "for", "of", "at"],
+            correct: "to",
+            explanation: "«Belong to» — принадлежать кому-либо."
+          },
+          {
+            sentence: "She is afraid ___ spiders.",
+            translation: "Она боится пауков.",
+            options: ["of", "from", "at", "to"],
+            correct: "of",
+            explanation: "«Afraid of» — бояться чего-либо."
+          },
+          {
+            sentence: "He is responsible ___ the marketing department.",
+            translation: "Он отвечает за отдел маркетинга.",
+            options: ["for", "of", "to", "at"],
+            correct: "for",
+            explanation: "«Responsible for» — отвечать за что-либо."
+          },
+          {
+            sentence: "We discussed the plan ___ the phone.",
+            translation: "Мы обсудили план по телефону.",
+            options: ["on", "in", "at", "by"],
+            correct: "on",
+            explanation: "«On the phone» — по телефону (устойчивое выражение)."
+          },
+          {
+            sentence: "I am used ___ getting up early.",
+            translation: "Я привык рано вставать.",
+            options: ["to", "for", "at", "in"],
+            correct: "to",
+            explanation: "«Be used to doing something» — быть привычным к чему-либо."
+          },
+          {
+            sentence: "The train ___ at 7:30 tomorrow.",
+            translation: "Поезд отправляется в 7:30 завтра.",
+            options: ["leaves", "is leaving", "will leave", "left"],
+            correct: "leaves",
+            explanation: "Для расписаний (поездов, автобусов, самолётов) используется Present Simple."
+          },
+          {
+            sentence: "She has been working here ___ five years.",
+            translation: "Она работает здесь пять лет.",
+            options: ["for", "since", "during", "from"],
+            correct: "for",
+            explanation: "«For» используется с периодом времени (five years, two months), «since» — с точкой отсчёта."
+          }
+        ];
+
+        // Формат 2: Conversational Reply (диалоговая логика)
+        var ENGLISH_REPLY_BANK = [
+       const HARD_ENGLISH_BANK = [
+  // --- Формат 1: Вставить пропущенное слово (грамматика, предлоги и лексика в контексте) ---
+  {
+    type: "fill",
+    prompt: "Вставьте пропущенное слово:\n«I usually drink green tea ___ the morning.»\n(Я обычно пью зеленый чай утром)",
+    speechEn: "I usually drink green tea in the morning.",
+    options: ["in", "on", "at", "under"],
+    correct: 0,
+    explanation: "Со временем суток (утром, днем, вечером) в английском всегда используется предлог «in»: in the morning, in the afternoon, in the evening."
+  },
+  {
+    type: "fill",
+    prompt: "Вставьте пропущенное слово:\n«The train arrives ___ five o'clock.»\n(Поезд прибывает в пять часов)",
+    speechEn: "The train arrives at five o'clock.",
+    options: ["at", "in", "on", "for"],
+    correct: 0,
+    explanation: "С точным временем по часам всегда ставится предлог «at» (at 5 o'clock, at noon)."
+  },
+  {
+    type: "fill",
+    prompt: "Вставьте пропущенное слово:\n«Take an ___, it is raining outside.»\n(Возьми зонт, на улице идет дождь)",
+    speechEn: "Take an umbrella, it is raining outside.",
+    options: ["umbrella", "envelope", "armchair", "island"],
+    correct: 0,
+    explanation: "«Umbrella» — зонт (артикль «an» перед гласной буквой также служит подсказкой)."
+  },
+  {
+    type: "fill",
+    prompt: "Вставьте пропущенное слово:\n«My grandchildren are coming to visit us ___ Sunday.»\n(Мои внуки приедут навестить нас в воскресенье)",
+    speechEn: "My grandchildren are coming to visit us on Sunday.",
+    options: ["on", "in", "at", "by"],
+    correct: 0,
+    explanation: "С днями недели в английском языке всегда используется предлог «on» (on Monday, on Sunday)."
+  },
+  {
+    type: "fill",
+    prompt: "Вставьте пропущенное слово:\n«Could you ___ the window, please? It is very hot here.»\n(Не могли бы вы открыть окно, пожалуйста? Здесь очень жарко)",
+    speechEn: "Could you open the window, please? It is very hot here.",
+    options: ["open", "close", "wash", "paint"],
+    correct: 0,
+    explanation: "По смыслу (раз в комнате жарко — «very hot») нужно попросить открыть («open») окно."
+  },
+  {
+    type: "fill",
+    prompt: "Вставьте пропущенное слово:\n«Yesterday we ___ to the theatre with our friends.»\n(Вчера мы ходили в театр с нашими друзьями)",
+    speechEn: "Yesterday we went to the theatre with our friends.",
+    options: ["went", "go", "will go", "going"],
+    correct: 0,
+    explanation: "Слово «Yesterday» (вчера) указывает на прошедшее время. Глагол «go» (идти) в прошедшем времени имеет форму «went»."
+  },
+  {
+    type: "fill",
+    prompt: "Вставьте пропущенное слово:\n«I need to buy some medicine at the ___.»\n(Мне нужно купить лекарство в аптеке)",
+    speechEn: "I need to buy some medicine at the pharmacy.",
+    options: ["pharmacy", "bakery", "library", "station"],
+    correct: 0,
+    explanation: "«Pharmacy» — аптека (bakery — пекарня, library — библиотека, station — вокзал)."
+  },
+  {
+    type: "fill",
+    prompt: "Вставьте пропущенное слово:\n«She is much ___ than her younger sister.»\n(Она намного выше, чем ее младшая сестра)",
+    speechEn: "She is much taller than her younger sister.",
+    options: ["taller", "tall", "tallest", "more tall"],
+    correct: 0,
+    explanation: "При сравнении двух людей («than» — чем) к короткому прилагательному «tall» добавляется окончание «-er» -> «taller»."
+  },
+  {
+    type: "fill",
+    prompt: "Вставьте пропущенное слово:\n«Please speak louder, I cannot ___ you very well.»\n(Пожалуйста, говорите громче, я не очень хорошо вас слышу)",
+    speechEn: "Please speak louder, I cannot hear you very well.",
+    options: ["hear", "listen", "look", "watch"],
+    correct: 0,
+    explanation: "«Hear» — слышать физически (а «listen» — прислушиваться, требует предлога «to»)."
+  },
+  {
+    type: "fill",
+    prompt: "Вставьте пропущенное слово:\n«There are many beautiful trees ___ the park.»\n(В парке много красивых деревьев)",
+    speechEn: "There are many beautiful trees in the park.",
+    options: ["in", "on", "to", "from"],
+    correct: 0,
+    explanation: "Внутри ограниченного пространства (в парке, в саду, в комнате) используется предлог «in»."
+  },
+  {
+    type: "fill",
+    prompt: "Вставьте пропущенное слово:\n«I forgot my ___ at home, so I cannot read the small print.»\n(Я забыл свои очки дома, поэтому не могу прочитать мелкий шрифт)",
+    speechEn: "I forgot my glasses at home, so I cannot read the small print.",
+    options: ["glasses", "gloves", "keys", "shoes"],
+    correct: 0,
+    explanation: "«Glasses» — очки (gloves — перчатки, keys — ключи, shoes — туфли)."
+  },
+  {
+    type: "fill",
+    prompt: "Вставьте пропущенное слово:\n«How ___ apples do we need for the pie?»\n(Сколько яблок нам нужно для пирога?)",
+    speechEn: "How many apples do we need for the pie?",
+    options: ["many", "much", "long", "often"],
+    correct: 0,
+    explanation: "С исчисляемыми предметами, которые можно посчитать поштучно («apples» — яблоки), используется «How many»."
+  },
+  {
+    type: "fill",
+    prompt: "Вставьте пропущенное слово:\n«How ___ sugar do you put in your coffee?»\n(Сколько сахара вы кладете в свой кофе?)",
+    speechEn: "How much sugar do you put in your coffee?",
+    options: ["much", "many", "few", "tall"],
+    correct: 0,
+    explanation: "Сахар («sugar») — неисчисляемое вещество, поэтому для вопроса «сколько?» используется «How much»."
+  },
+  {
+    type: "fill",
+    prompt: "Вставьте пропущенное слово:\n«Turn right at the corner and walk ___ until you see the bank.»\n(Поверните направо на углу и идите прямо, пока не увидите банк)",
+    speechEn: "Turn right at the corner and walk straight until you see the bank.",
+    options: ["straight", "heavy", "quiet", "round"],
+    correct: 0,
+    explanation: "«Walk straight» — идти прямо (полезная фраза для ориентирования в городе)."
+  },
+  {
+    type: "fill",
+    prompt: "Вставьте пропущенное слово:\n«We usually have dinner ___ 7 PM.»\n(Мы обычно ужинаем в 7 часов вечера)",
+    speechEn: "We usually have dinner at 7 PM.",
+    options: ["at", "on", "in", "of"],
+    correct: 0,
+    explanation: "Перед точным указанием времени на часах («7 PM») ставится предлог «at»."
+  },
+
+  // --- Формат 2: Логика живого диалога (выбрать правильный ответ на реплику без перевода подсказок) ---
+  {
+    type: "dialogue",
+    prompt: "Выберите наиболее логичный ответ на реплику собеседника:\n«Excuse me, could you tell me the way to the railway station?»",
+    speechEn: "Excuse me, could you tell me the way to the railway station?",
+    options: [
+      "Go straight ahead and turn left at the bridge.",
+      "The weather is very warm today.",
+      "I usually drink coffee without sugar.",
+      "My train leaves tomorrow morning."
+    ],
+    correct: 0,
+    explanation: "Вопрос: «Извините, не подскажете дорогу к железнодорожному вокзалу?». Правильный ответ: «Идите прямо и поверните налево у моста»."
+  },
+  {
+    type: "dialogue",
+    prompt: "Выберите наиболее логичный ответ на реплику собеседника:\n«How are you feeling today?»",
+    speechEn: "How are you feeling today?",
+    options: [
+      "Much better, thank you for asking!",
+      "It is half past four now.",
+      "Yes, I have a return ticket.",
+      "The museum is closed on Mondays."
+    ],
+    correct: 0,
+    explanation: "Вопрос: «Как вы себя сегодня чувствуете?». Правильный ответ: «Намного лучше, спасибо, что спросили!»."
+  },
+  {
+    type: "dialogue",
+    prompt: "Выберите наиболее логичный ответ на реплику кассира:\n«Would you like to pay by card or in cash?»",
+    speechEn: "Would you like to pay by card or in cash?",
+    options: [
+      "By card, please.",
+      "I am looking for a post office.",
+      "Nice to meet you too.",
+      "It costs twenty dollars."
+    ],
+    correct: 0,
+    explanation: "Вопрос: «Вы хотите оплатить картой или наличными?». Правильный ответ: «Картой, пожалуйста»."
+  },
+  {
+    type: "dialogue",
+    prompt: "Выберите наиболее логичный ответ на реплику собеседника:\n«What time does the concert start?»",
+    speechEn: "What time does the concert start?",
+    options: [
+      "At seven o'clock in the evening.",
+      "In the center of the city.",
+      "Yes, I enjoy classical music.",
+      "Two tickets in the third row."
+    ],
+    correct: 0,
+    explanation: "Вопрос: «Во сколько начинается концерт?». Правильный ответ: «В семь часов вечера»."
+  },
+  {
+    type: "dialogue",
+    prompt: "Выберите наиболее логичный ответ на реплику официанта:\n«Are you ready to order?»",
+    speechEn: "Are you ready to order?",
+    options: [
+      "Yes, I would like the vegetable soup, please.",
+      "The bill was very small.",
+      "I forgot my umbrella at home.",
+      "Turn right after the traffic light."
+    ],
+    correct: 0,
+    explanation: "Вопрос: «Вы готовы сделать заказ?». Правильный ответ: «Да, я бы хотел овощной суп, пожалуйста»."
+  },
+  {
+    type: "dialogue",
+    prompt: "Выберите наиболее логичный ответ на реплику собеседника:\n«Thank you so much for your help!»",
+    speechEn: "Thank you so much for your help!",
+    options: [
+      "You are very welcome! Happy to help.",
+      "I don't know where the pharmacy is.",
+      "Please speak a little slower.",
+      "It is raining heavily outside."
+    ],
+    correct: 0,
+    explanation: "Фраза: «Большое спасибо за вашу помощь!». Вежливый ответ: «Пожалуйста (не за что)! Рад помочь»."
+  },
+  {
+    type: "dialogue",
+    prompt: "Выберите наиболее логичный ответ на реплику собеседника:\n«What is the weather like outside?»",
+    speechEn: "What is the weather like outside?",
+    options: [
+      "It is sunny, but a little windy.",
+      "I prefer walking in the evening.",
+      "Autumn is my favorite season.",
+      "Take the second bus on the left."
+    ],
+    correct: 0,
+    explanation: "Вопрос: «Какая сейчас погода на улице?». Правильный ответ: «Солнечно, но немного ветрено»."
+  },
+  {
+    type: "dialogue",
+prompt: "Выберите наиболее логичный ответ на реплику собеседника:\n«How long does it take to get to the airport?»",
+speechEn: "How long does it take to get to the airport?",
+options: [
+"About forty minutes by taxi.",
+"The plane arrives from London.",
+"Here is my passport and ticket.",
+"Only one small suitcase."
+],
+correct: 0,
+explanation: "Вопрос: «Сколько времени занимает дорога до аэропорта?». Правильный ответ: «Около сорока минут на такси»."
+},
+{
+type: "dialogue",
+prompt: "Выберите наиболее логичный ответ на реплику собеседника:\n«Have a wonderful weekend!»",
+speechEn: "Have a wonderful weekend!",
+options: [
+"Thank you, the same to you!",
+"I am going to the library.",
+"Today is Wednesday morning.",
+"Yes, I like reading books."
+],
+correct: 0,
+explanation: "Пожелание: «Замечательных вам выходных!». Правильный ответ: «Спасибо, и вам того же!»."
+},
+{
+type: "dialogue",
+prompt: "Выберите наиболее логичный ответ на реплику в аптеке:\n«How often should I take these pills?»",
+speechEn: "How often should I take these pills?",
+options: [
+"Twice a day after meals.",
+"They cost three hundred rubles.",
+"The pharmacy opens at eight.",
+"I have a slight headache."
+],
+correct: 0,
+explanation: "Вопрос: «Как часто мне нужно принимать эти таблетки?». Правильный ответ: «Два раза в день после еды»."
+},
+{
+type: "dialogue",
+prompt: "Выберите наиболее логичный ответ на реплику собеседника:\n«Could you repeat that, please? I didn't catch the last word.»",
+speechEn: "Could you repeat that, please? I didn't catch the last word.",
+options: [
+"Of course, I will say it again slowly.",
+"Yes, the train is on platform two.",
+"I have never been to Paris.",
+"The book is on the wooden table."
+],
+correct: 0,
+explanation: "Просьба: «Не могли бы вы повторить? Я не расслышал последнее слово». Ответ: «Конечно, я скажу это еще раз медленно»."
+},
+{
+type: "dialogue",
+prompt: "Выберите наиболее логичный ответ на реплику собеседника:\n«Do you need any help with your heavy bags?»",
+speechEn: "Do you need any help with your heavy bags?",
+options: [
+"That would be very kind of you, thank you!",
+"The grocery store is around the corner.",
+"I bought fresh bread and apples.",
+"My apartment is on the third floor."
+],
+correct: 0,
+explanation: "Вопрос: «Вам помочь с тяжелыми сумками?». Правильный ответ: «Это было бы очень любезно с вашей стороны, спасибо!»."
+},
+{
+type: "dialogue",
+prompt: "Выберите наиболее логичный ответ на реплику собеседника:\n«Where did you buy such a lovely scarf?»",
+speechEn: "Where did you buy such a lovely scarf?",
+options: [
+"In a small shop near the central square.",
+"Because it is very cold in winter.",
+"It was a birthday gift last year.",
+"I wear it with my warm coat."
+],
+correct: 0,
+explanation: "Вопрос: «Где вы купили такой прекрасный шарф?». Правильный ответ: «В маленьком магазинчике рядом с центральной площадью»."
+},
+{
+type: "dialogue",
+prompt: "Выберите наиболее логичный ответ на реплику собеседника:\n«Is this seat taken?»",
+speechEn: "Is this seat taken?",
+options: [
+"No, it is free. Please sit down.",
+"The bus stops near the park.",
+"I am waiting for my daughter.",
+"Tickets are sold at the entrance."
+],
+correct: 0,
+explanation: "Вопрос: «Это место занято?». Правильный ответ: «Нет, оно свободно. Пожалуйста, садитесь»."
+},
+{
+type: "dialogue",
+prompt: "Выберите наиболее логичный ответ на реплику собеседника:\n«What do you usually do in your free time?»",
+speechEn: "What do you usually do in your free time?",
+options: [
+"I love gardening and solving crosswords.",
+"I wake up at seven every day.",
+"Tomorrow I have an appointment.",
+"My family lives in another city."
+],
+correct: 0,
+explanation: "Вопрос: «Чем вы обычно занимаетесь в свободное время?». Правильный ответ: «Я люблю заниматься садоводством и разгадывать кроссворды»."
+}
         ];
 
         function generateEnglishQuestions(rng) {
-          var shuffledPool = shuffleArray(rng, ENGLISH_BANK);
-          var picked = shuffledPool.slice(0, 2);
-
-          return picked.map(function (wordObj) {
-            var others = ENGLISH_BANK.filter(function (w) {
-              return w.en !== wordObj.en;
+          var questions = [];
+          
+          // Выбираем 2 задания из 30 (15 fill-in + 15 reply)
+          var allTasks = [];
+          
+          // Добавляем Fill in the Blank
+          ENGLISH_FILL_BANK.forEach(function(item) {
+            allTasks.push({
+              type: "english_fill",
+              category: "Английский (пропуск)",
+              sentence: item.sentence,
+              translation: item.translation,
+              options: item.options,
+              correctAnswer: item.correct,
+              explanation: item.explanation
             });
-            var distractors = shuffleArray(rng, others).slice(0, 2).map(function (w) {
-              return w.ru;
+          });
+          
+          // Добавляем Conversational Reply
+          ENGLISH_REPLY_BANK.forEach(function(item) {
+            allTasks.push({
+              type: "english_reply",
+              category: "Английский (диалог)",
+              englishQuestion: item.question,
+              questionTranslation: item.translation,
+              options: item.options,
+              correctAnswer: item.correct,
+              correctTranslation: item.correctTranslation,
+              explanation: item.explanation
             });
-            var options = shuffleArray(rng, [wordObj.ru, distractors[0], distractors[1]]);
-            var correctIdx = options.indexOf(wordObj.ru);
-
-            return {
-              type: "english",
-              category: "Базовый английский",
-              englishWord: wordObj.en,
-              russianMeaning: wordObj.ru,
-              prompt: "Выберите правильный перевод английской фразы:",
-              speechSegments: [
-                { text: "Выберите правильный перевод английской фразы:", lang: "ru-RU" },
-                { text: wordObj.en, lang: "en-US" }
-              ],
-              options: options,
-              correctIndex: correctIdx,
-              explanation: "Фраза «" + wordObj.en + "» переводится на русский как «" + wordObj.ru + "»."
-            };
+          });
+          
+          // Перемешиваем и берём 2
+          var shuffled = shuffleArray(rng, allTasks);
+          var picked = shuffled.slice(0, 2);
+          
+          return picked.map(function(item) {
+            var shuffledOpts = shuffleArray(rng, item.options);
+            var correctIdx = shuffledOpts.indexOf(item.correctAnswer);
+            
+            if (item.type === "english_fill") {
+              return {
+                type: "english_fill",
+                category: item.category,
+                prompt: "Выберите правильное слово для пропуска:",
+                speechSegments: [
+                  { text: "Выберите правильное слово для пропуска:", lang: "ru-RU" },
+                  { text: item.sentence.replace("___", "blank"), lang: "en-US" }
+                ],
+                sentence: item.sentence,
+                translation: item.translation,
+                options: shuffledOpts,
+                correctIndex: correctIdx,
+                explanation: item.explanation
+              };
+            } else {
+              return {
+                type: "english_reply",
+                category: item.category,
+                prompt: "Выберите логичный ответ на реплику:",
+                speechSegments: [
+                  { text: "Выберите логичный ответ на реплику:", lang: "ru-RU" },
+                  { text: item.englishQuestion, lang: "en-US" }
+                ],
+                englishQuestion: item.englishQuestion,
+                questionTranslation: item.questionTranslation,
+                options: shuffledOpts,
+                correctIndex: correctIdx,
+                correctTranslation: item.correctTranslation,
+                explanation: item.explanation
+              };
+            }
           });
         }
 
@@ -1504,10 +1955,7 @@
           answered: false,
           selectedIndex: null,
           isCorrect: false,
-          speechNotice: "",
-          // Для зрительной памяти
-          memoryPhase: "show", // "show" | "ask"
-          memoryItemsShown: false
+          speechNotice: ""
         };
 
         var ICON_SPEAKER =
@@ -1535,8 +1983,6 @@
           state.selectedIndex = null;
           state.isCorrect = false;
           state.speechNotice = "";
-          state.memoryPhase = "show";
-          state.memoryItemsShown = false;
           state.screen = "quiz";
           render();
           window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1558,8 +2004,6 @@
           
           if (q.type === "grid") {
             isRight = choiceIndex === q.targetIndex;
-          } else if (q.type === "stroop" || q.type === "memory") {
-            isRight = choiceIndex === q.correctIndex;
           } else {
             isRight = choiceIndex === q.correctIndex;
           }
@@ -1582,12 +2026,6 @@
           }
         }
 
-        function handleMemoryConfirm() {
-          state.memoryPhase = "ask";
-          render();
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }
-
         function handleNextQuestion() {
           stopSpeech();
           state.speechNotice = "";
@@ -1596,8 +2034,6 @@
             state.answered = false;
             state.selectedIndex = null;
             state.isCorrect = false;
-            state.memoryPhase = "show";
-            state.memoryItemsShown = false;
             render();
             window.scrollTo({ top: 0, behavior: "smooth" });
           } else {
@@ -1733,7 +2169,7 @@
                   '<li class="plan-item"><span>Математика</span><span class="text-muted">2 задачи</span></li>' +
                   '<li class="plan-item"><span>Внимание</span><span class="text-muted">2 задания</span></li>' +
                   '<li class="plan-item"><span>Кругозор</span><span class="text-muted">2 вопроса</span></li>' +
-                  '<li class="plan-item"><span>Базовый английский</span><span class="text-muted">2 фразы</span></li>' +
+                  '<li class="plan-item"><span>Базовый английский</span><span class="text-muted">2 задания</span></li>' +
                 "</ul>" +
               "</div>" +
               '<div class="btn-stack">' +
@@ -1782,22 +2218,10 @@
           var q = state.questions[idx];
           var progressPct = Math.round(((idx + (state.answered ? 1 : 0)) / total) * 100);
 
-          var englishBoxHtml = "";
-          if (q.type === "english") {
-            englishBoxHtml =
-              '<div class="english-word-box">' +
-                '<div class="english-word-text" lang="en">' + escapeHtml(q.englishWord) + "</div>" +
-                '<button type="button" class="btn-voice" id="btn-speak-english">' +
-                  ICON_SPEAKER +
-                  "<span>Послушать фразу на английском</span>" +
-                "</button>" +
-              "</div>";
-          }
-
           var interactiveHtml = "";
           
           if (q.type === "grid") {
-            // Тип C: сетка 5x5
+            // Тип A: сетка 5x5 (поиск отличия)
             var cellsHtml = "";
             for (var c = 0; c < q.cells.length; c++) {
               var cls = "grid-cell";
@@ -1822,6 +2246,36 @@
             }
             interactiveHtml = '<div class="attention-grid" role="group" aria-label="Сетка символов 5 на 5">' + cellsHtml + "</div>";
             
+          } else if (q.type === "counting") {
+            // Тип B: подсчёт букв
+            interactiveHtml = 
+              '<div class="count-box" style="font-size: 32px; letter-spacing: 8px; line-height: 2; padding: 24px 16px;">' + 
+                escapeHtml(q.sequenceStr) + 
+              '</div>' +
+              '<div class="btn-stack" role="group" aria-label="Варианты ответа" style="margin-top: 16px;">' +
+                q.options.map(function(opt, oi) {
+                  var optCls = "btn-option";
+                  var marker = "";
+                  if (state.answered) {
+                    if (oi === q.correctIndex) {
+                      optCls += " is-correct";
+                      marker = "✓";
+                    } else if (oi === state.selectedIndex) {
+                      optCls += " is-wrong";
+                      marker = "✕";
+                    } else {
+                      optCls += " is-dimmed";
+                    }
+                  }
+                  return '<button type="button" class="' + optCls + '" data-choice="' + oi + '" ' +
+                    (state.answered ? "disabled" : "") +
+                    ">" +
+                    (marker ? '<span class="option-marker" aria-hidden="true">' + marker + "</span>" : "") +
+                    "<span>" + escapeHtml(String(opt)) + "</span>" +
+                    "</button>";
+                }).join('') +
+              "</div>";
+              
           } else if (q.type === "stroop") {
             // Тип A: Эффект Струпа
             var optionsHtml = "";
@@ -1839,7 +2293,6 @@
                   optCls += " is-dimmed";
                 }
               }
-              // Для Струпа кнопки просто текстовые (без цветной заливки), чтобы не путать
               optionsHtml +=
                 '<button type="button" class="' + optCls + '" data-choice="' + o + '" ' +
                 (state.answered ? "disabled" : "") +
@@ -1852,55 +2305,74 @@
               '<div class="stroop-word" style="color: ' + q.wordColorHex + ';">' + escapeHtml(q.wordText) + "</div>" +
               '<div class="btn-stack" role="group" aria-label="Варианты цвета">' + optionsHtml + "</div>";
               
-          } else if (q.type === "memory") {
-            // Тип B: Зрительная память
-            if (state.memoryPhase === "show") {
-              // Показываем предметы и кнопку "Я запомнил"
-              var itemsHtml = q.memoryItems.map(function(item) {
-                return '<div class="memory-item-card">' +
-                  '<div class="memory-item-emoji">' + item.emoji + '</div>' +
-                  '<div class="memory-item-text">' + escapeHtml(item.name) + '</div>' +
-                '</div>';
-              }).join('');
-              
-              interactiveHtml = 
-                '<p style="margin-bottom: 8px;">Запомните эти предметы:</p>' +
-                '<div class="memory-items-grid">' + itemsHtml + '</div>' +
-                '<div class="btn-stack" style="margin-top: 16px;">' +
-                  '<button type="button" class="btn-primary" id="btn-memory-confirm">Я запомнил(а)</button>' +
-                '</div>';
-            } else {
-              // Задаём вопрос
-              var memOptionsHtml = "";
-              for (var mo = 0; mo < q.options.length; mo++) {
-                var mOptCls = "btn-option";
-                var mMarker = "";
-                if (state.answered) {
-                  if (mo === q.correctIndex) {
-                    mOptCls += " is-correct";
-                    mMarker = "✓";
-                  } else if (mo === state.selectedIndex) {
-                    mOptCls += " is-wrong";
-                    mMarker = "✕";
-                  } else {
-                    mOptCls += " is-dimmed";
+          } else if (q.type === "english_fill") {
+            // Формат 1: пропуск в предложении
+            var sentenceWithBlank = escapeHtml(q.sentence).replace("___", "________");
+            interactiveHtml = 
+              '<div class="english-sentence-box">' +
+                '<div class="english-sentence-text" lang="en">' + sentenceWithBlank + '</div>' +
+                '<div class="english-translation-text">' + escapeHtml(q.translation) + '</div>' +
+              '</div>' +
+              '<div class="btn-stack" role="group" aria-label="Варианты ответа" style="margin-top: 16px;">' +
+                q.options.map(function(opt, oi) {
+                  var optCls = "btn-option";
+                  var marker = "";
+                  if (state.answered) {
+                    if (oi === q.correctIndex) {
+                      optCls += " is-correct";
+                      marker = "✓";
+                    } else if (oi === state.selectedIndex) {
+                      optCls += " is-wrong";
+                      marker = "✕";
+                    } else {
+                      optCls += " is-dimmed";
+                    }
                   }
-                }
-                memOptionsHtml +=
-                  '<button type="button" class="' + mOptCls + '" data-choice="' + mo + '" ' +
-                  (state.answered ? "disabled" : "") +
-                  ">" +
-                  (mMarker ? '<span class="option-marker" aria-hidden="true">' + mMarker + "</span>" : "") +
-                  "<span>" + escapeHtml(q.options[mo]) + "</span>" +
-                  "</button>";
-              }
-              interactiveHtml = 
-                "<h2>" + escapeHtml(q.memoryPrompt) + "</h2>" +
-                '<div class="btn-stack" role="group" aria-label="Варианты ответа">' + memOptionsHtml + "</div>";
-            }
-            
+                  return '<button type="button" class="' + optCls + '" data-choice="' + oi + '" ' +
+                    (state.answered ? "disabled" : "") +
+                    ">" +
+                    (marker ? '<span class="option-marker" aria-hidden="true">' + marker + "</span>" : "") +
+                    "<span>" + escapeHtml(opt) + "</span>" +
+                    "</button>";
+                }).join('') +
+              "</div>";
+              
+          } else if (q.type === "english_reply") {
+            // Формат 2: логичный ответ на реплику
+            interactiveHtml = 
+              '<div class="english-sentence-box">' +
+                '<div class="english-sentence-text" lang="en">' + escapeHtml(q.englishQuestion) + '</div>' +
+                '<button type="button" class="btn-voice" id="btn-speak-question">' +
+                  ICON_SPEAKER +
+                  "<span>Прослушать вопрос</span>" +
+                "</button>" +
+              '</div>' +
+              '<div class="btn-stack" role="group" aria-label="Варианты ответа" style="margin-top: 16px;">' +
+                q.options.map(function(opt, oi) {
+                  var optCls = "btn-option";
+                  var marker = "";
+                  if (state.answered) {
+                    if (oi === q.correctIndex) {
+                      optCls += " is-correct";
+                      marker = "✓";
+                    } else if (oi === state.selectedIndex) {
+                      optCls += " is-wrong";
+                      marker = "✕";
+                    } else {
+                      optCls += " is-dimmed";
+                    }
+                  }
+                  return '<button type="button" class="' + optCls + '" data-choice="' + oi + '" ' +
+                    (state.answered ? "disabled" : "") +
+                    ">" +
+                    (marker ? '<span class="option-marker" aria-hidden="true">' + marker + "</span>" : "") +
+                    "<span>" + escapeHtml(opt) + "</span>" +
+                    "</button>";
+                }).join('') +
+              "</div>";
+              
           } else {
-            // Обычные текстовые вопросы (Математика, Кругозор, Английский)
+            // Обычные текстовые вопросы (Математика, Кругозор)
             var optionsHtml2 = "";
             for (var o2 = 0; o2 < q.options.length; o2++) {
               var optCls2 = "btn-option";
@@ -1933,9 +2405,10 @@
             var fbTitle = state.isCorrect
               ? "✓ Отлично! Верный ответ."
               : "✕ Не совсем так — ничего страшного!";
-            var fbNote = state.isCorrect
-              ? q.explanation
-              : "Правильный ответ отмечен зелёным цветом. " + q.explanation;
+            var fbNote = q.explanation;
+            if (!state.isCorrect) {
+              fbNote = "Правильный ответ отмечен зелёным цветом. " + q.explanation;
+            }
             var nextLabel = idx + 1 < total ? "Следующий вопрос" : "Завершить тренировку";
 
             feedbackHtml =
@@ -1952,10 +2425,6 @@
             ? '<p class="text-muted" role="status">' + escapeHtml(state.speechNotice) + "</p>"
             : "";
 
-          // Для памяти в фазе показа скрываем кнопку озвучивания вопроса (он простой)
-          // и выводим только инструкцию
-          var showReadAloud = !(q.type === "memory" && state.memoryPhase === "show");
-
           appEl.innerHTML =
             '<section class="card">' +
               '<div class="progress-header">' +
@@ -1964,17 +2433,12 @@
                   '<div class="progress-fill" style="width: ' + progressPct + '%"></div>' +
                 "</div>" +
               "</div>" +
-              (showReadAloud 
-                ? '<button type="button" class="btn-voice" id="btn-read-aloud">' +
-                    ICON_SPEAKER +
-                    "<span>Озвучить вопрос</span>" +
-                  "</button>"
-                : "") +
+              '<button type="button" class="btn-voice" id="btn-read-aloud">' +
+                ICON_SPEAKER +
+                "<span>Озвучить вопрос</span>" +
+              "</button>" +
               speechNoticeHtml +
-              (q.type !== "memory" || state.memoryPhase === "ask"
-                ? "<h2>" + escapeHtml(q.prompt) + "</h2>"
-                : "") +
-              englishBoxHtml +
+              "<h2>" + escapeHtml(q.prompt) + "</h2>" +
               interactiveHtml +
               feedbackHtml +
             "</section>" +
@@ -1995,22 +2459,17 @@
             });
           }
 
-          var speakEngBtn = document.getElementById("btn-speak-english");
-          if (speakEngBtn) {
-            speakEngBtn.addEventListener("click", function () {
+          var speakQuestionBtn = document.getElementById("btn-speak-question");
+          if (speakQuestionBtn) {
+            speakQuestionBtn.addEventListener("click", function () {
               if (!("speechSynthesis" in window)) {
                 state.speechNotice = "К сожалению, в этом браузере озвучивание не поддерживается.";
                 render();
                 return;
               }
               state.speechNotice = "";
-              speakSequence([{ text: q.englishWord, lang: "en-US" }]);
+              speakSequence([{ text: q.englishQuestion, lang: "en-US" }]);
             });
-          }
-
-          var memConfirmBtn = document.getElementById("btn-memory-confirm");
-          if (memConfirmBtn) {
-            memConfirmBtn.addEventListener("click", handleMemoryConfirm);
           }
 
           var choiceButtons = appEl.querySelectorAll("[data-choice]");
