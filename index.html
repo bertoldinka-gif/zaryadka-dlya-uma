@@ -1535,223 +1535,420 @@
 
         // Формат 2: Conversational Reply (диалоговая логика)
         var ENGLISH_REPLY_BANK = [
-       const HARD_ENGLISH_BANK = [
-  // --- Формат 1: Вставить пропущенное слово (грамматика, предлоги и лексика в контексте) ---
-  {
-    type: "fill",
-    prompt: "Вставьте пропущенное слово:\n«I usually drink green tea ___ the morning.»\n(Я обычно пью зеленый чай утром)",
-    speechEn: "I usually drink green tea in the morning.",
-    options: ["in", "on", "at", "under"],
-    correct: 0,
-    explanation: "Со временем суток (утром, днем, вечером) в английском всегда используется предлог «in»: in the morning, in the afternoon, in the evening."
-  },
-  {
-    type: "fill",
-    prompt: "Вставьте пропущенное слово:\n«The train arrives ___ five o'clock.»\n(Поезд прибывает в пять часов)",
-    speechEn: "The train arrives at five o'clock.",
-    options: ["at", "in", "on", "for"],
-    correct: 0,
-    explanation: "С точным временем по часам всегда ставится предлог «at» (at 5 o'clock, at noon)."
-  },
-  {
-    type: "fill",
-    prompt: "Вставьте пропущенное слово:\n«Take an ___, it is raining outside.»\n(Возьми зонт, на улице идет дождь)",
-    speechEn: "Take an umbrella, it is raining outside.",
-    options: ["umbrella", "envelope", "armchair", "island"],
-    correct: 0,
-    explanation: "«Umbrella» — зонт (артикль «an» перед гласной буквой также служит подсказкой)."
-  },
-  {
-    type: "fill",
-    prompt: "Вставьте пропущенное слово:\n«My grandchildren are coming to visit us ___ Sunday.»\n(Мои внуки приедут навестить нас в воскресенье)",
-    speechEn: "My grandchildren are coming to visit us on Sunday.",
-    options: ["on", "in", "at", "by"],
-    correct: 0,
-    explanation: "С днями недели в английском языке всегда используется предлог «on» (on Monday, on Sunday)."
-  },
-  {
-    type: "fill",
-    prompt: "Вставьте пропущенное слово:\n«Could you ___ the window, please? It is very hot here.»\n(Не могли бы вы открыть окно, пожалуйста? Здесь очень жарко)",
-    speechEn: "Could you open the window, please? It is very hot here.",
-    options: ["open", "close", "wash", "paint"],
-    correct: 0,
-    explanation: "По смыслу (раз в комнате жарко — «very hot») нужно попросить открыть («open») окно."
-  },
-  {
-    type: "fill",
-    prompt: "Вставьте пропущенное слово:\n«Yesterday we ___ to the theatre with our friends.»\n(Вчера мы ходили в театр с нашими друзьями)",
-    speechEn: "Yesterday we went to the theatre with our friends.",
-    options: ["went", "go", "will go", "going"],
-    correct: 0,
-    explanation: "Слово «Yesterday» (вчера) указывает на прошедшее время. Глагол «go» (идти) в прошедшем времени имеет форму «went»."
-  },
-  {
-    type: "fill",
-    prompt: "Вставьте пропущенное слово:\n«I need to buy some medicine at the ___.»\n(Мне нужно купить лекарство в аптеке)",
-    speechEn: "I need to buy some medicine at the pharmacy.",
-    options: ["pharmacy", "bakery", "library", "station"],
-    correct: 0,
-    explanation: "«Pharmacy» — аптека (bakery — пекарня, library — библиотека, station — вокзал)."
-  },
-  {
-    type: "fill",
-    prompt: "Вставьте пропущенное слово:\n«She is much ___ than her younger sister.»\n(Она намного выше, чем ее младшая сестра)",
-    speechEn: "She is much taller than her younger sister.",
-    options: ["taller", "tall", "tallest", "more tall"],
-    correct: 0,
-    explanation: "При сравнении двух людей («than» — чем) к короткому прилагательному «tall» добавляется окончание «-er» -> «taller»."
-  },
-  {
-    type: "fill",
-    prompt: "Вставьте пропущенное слово:\n«Please speak louder, I cannot ___ you very well.»\n(Пожалуйста, говорите громче, я не очень хорошо вас слышу)",
-    speechEn: "Please speak louder, I cannot hear you very well.",
-    options: ["hear", "listen", "look", "watch"],
-    correct: 0,
-    explanation: "«Hear» — слышать физически (а «listen» — прислушиваться, требует предлога «to»)."
-  },
-  {
-    type: "fill",
-    prompt: "Вставьте пропущенное слово:\n«There are many beautiful trees ___ the park.»\n(В парке много красивых деревьев)",
-    speechEn: "There are many beautiful trees in the park.",
-    options: ["in", "on", "to", "from"],
-    correct: 0,
-    explanation: "Внутри ограниченного пространства (в парке, в саду, в комнате) используется предлог «in»."
-  },
-  {
-    type: "fill",
-    prompt: "Вставьте пропущенное слово:\n«I forgot my ___ at home, so I cannot read the small print.»\n(Я забыл свои очки дома, поэтому не могу прочитать мелкий шрифт)",
-    speechEn: "I forgot my glasses at home, so I cannot read the small print.",
-    options: ["glasses", "gloves", "keys", "shoes"],
-    correct: 0,
-    explanation: "«Glasses» — очки (gloves — перчатки, keys — ключи, shoes — туфли)."
-  },
-  {
-    type: "fill",
-    prompt: "Вставьте пропущенное слово:\n«How ___ apples do we need for the pie?»\n(Сколько яблок нам нужно для пирога?)",
-    speechEn: "How many apples do we need for the pie?",
-    options: ["many", "much", "long", "often"],
-    correct: 0,
-    explanation: "С исчисляемыми предметами, которые можно посчитать поштучно («apples» — яблоки), используется «How many»."
-  },
-  {
-    type: "fill",
-    prompt: "Вставьте пропущенное слово:\n«How ___ sugar do you put in your coffee?»\n(Сколько сахара вы кладете в свой кофе?)",
-    speechEn: "How much sugar do you put in your coffee?",
-    options: ["much", "many", "few", "tall"],
-    correct: 0,
-    explanation: "Сахар («sugar») — неисчисляемое вещество, поэтому для вопроса «сколько?» используется «How much»."
-  },
-  {
-    type: "fill",
-    prompt: "Вставьте пропущенное слово:\n«Turn right at the corner and walk ___ until you see the bank.»\n(Поверните направо на углу и идите прямо, пока не увидите банк)",
-    speechEn: "Turn right at the corner and walk straight until you see the bank.",
-    options: ["straight", "heavy", "quiet", "round"],
-    correct: 0,
-    explanation: "«Walk straight» — идти прямо (полезная фраза для ориентирования в городе)."
-  },
-  {
-    type: "fill",
-    prompt: "Вставьте пропущенное слово:\n«We usually have dinner ___ 7 PM.»\n(Мы обычно ужинаем в 7 часов вечера)",
-    speechEn: "We usually have dinner at 7 PM.",
-    options: ["at", "on", "in", "of"],
-    correct: 0,
-    explanation: "Перед точным указанием времени на часах («7 PM») ставится предлог «at»."
-  },
+          {
+            question: "«Could you please help me carry these bags?»",
+            translation: "«Не могли бы вы помочь мне донести эти сумки?»",
+            options: [
+              "Of course, let me help you.",
+              "Yes, I already ate.",
+              "No, the weather is nice.",
+              "I think it is Tuesday."
+            ],
+            correct: "Of course, let me help you.",
+            correctTranslation: "«Конечно, позвольте я помогу вам.»",
+            explanation: "На просьбу о помощи логично ответить согласием: «Of course, let me help you» — «Конечно, позвольте я помогу вам»."
+          },
+          {
+            question: "«How much does this ticket cost?»",
+            translation: "«Сколько стоит этот билет?»",
+            options: [
+              "It costs ten pounds.",
+              "I am fine, thank you.",
+              "She lives in London.",
+              "The train is late."
+            ],
+            correct: "It costs ten pounds.",
+            correctTranslation: "«Он стоит десять фунтов.»",
+            explanation: "На вопрос о цене («How much does it cost?») логично ответить конкретной стоимостью: «It costs ten pounds» — «Он стоит десять фунтов»."
+          },
+          {
+            question: "«Where is the nearest bus stop?»",
+            translation: "«Где ближайшая автобусная остановка?»",
+            options: [
+              "Just around the corner.",
+              "I have three brothers.",
+              "It is raining today.",
+              "The coffee is very hot."
+            ],
+            correct: "Just around the corner.",
+            correctTranslation: "«Прямо за углом.»",
+            explanation: "На вопрос о местоположении («Where is...?») логично указать место: «Just around the corner» — «Прямо за углом»."
+          },
+          {
+            question: "«Would you like some tea or coffee?»",
+            translation: "«Желаете чай или кофе?»",
+            options: [
+              "Tea, please.",
+              "I agree with you.",
+              "He is my brother.",
+              "The door is closed."
+            ],
+            correct: "Tea, please.",
+            correctTranslation: "«Чай, пожалуйста.»",
+            explanation: "На предложение выбрать напиток логично ответить: «Tea, please» — «Чай, пожалуйста»."
+          },
+          {
+            question: "«What time is it now?»",
+            translation: "«Сколько сейчас времени?»",
+            options: [
+              "It is half past three.",
+              "I am going home.",
+              "The weather is cold.",
+              "I have a dog."
+            ],
+            correct: "It is half past three.",
+            correctTranslation: "«Половина четвёртого.»",
+            explanation: "На вопрос о времени («What time is it?») логично ответить: «It is half past three» — «Половина четвёртого»."
+          },
+          {
+            question: "«Do you know where the post office is?»",
+            translation: "«Вы знаете, где находится почта?»",
+            options: [
+              "Yes, it is next to the bank.",
+              "I am thirty years old.",
+              "She is my sister.",
+              "I like green colour."
+            ],
+            correct: "Yes, it is next to the bank.",
+            correctTranslation: "«Да, она рядом с банком.»",
+            explanation: "На вопрос о местоположении («Do you know where...?») логично ответить с указанием места: «Yes, it is next to the bank» — «Да, она рядом с банком»."
+          },
+          {
+            question: "«Could you speak more slowly, please?»",
+            translation: "«Не могли бы вы говорить помедленнее, пожалуйста?»",
+            options: [
+              "Certainly, I will speak more slowly.",
+              "The book is on the table.",
+              "I have two cats.",
+              "The soup is delicious."
+            ],
+            correct: "Certainly, I will speak more slowly.",
+            correctTranslation: "«Конечно, я буду говорить помедленнее.»",
+            explanation: "На вежливую просьбу («Could you speak more slowly?») логично ответить согласием: «Certainly, I will speak more slowly» — «Конечно, я буду говорить помедленнее»."
+          },
+          {
+            question: "«What do you do for a living?»",
+            translation: "«Чем вы зарабатываете на жизнь?»",
+            options: [
+              "I am a teacher.",
+              "I am very tired.",
+              "The room is large.",
+              "I like apples."
+            ],
+            correct: "I am a teacher.",
+            correctTranslation: "«Я учитель.»",
+            explanation: "На вопрос о профессии («What do you do for a living?») логично ответить: «I am a teacher» — «Я учитель»."
+          },
+          {
+            question: "«Can I help you with anything?»",
+            translation: "«Могу я вам чем-нибудь помочь?»",
+            options: [
+              "No, thank you. I am just looking.",
+              "I am from Russia.",
+              "It is very hot today.",
+              "The book is interesting."
+            ],
+            correct: "No, thank you. I am just looking.",
+            correctTranslation: "«Нет, спасибо. Я просто смотрю.»",
+            explanation: "В магазине на предложение помощи логично ответить: «No, thank you. I am just looking» — «Нет, спасибо. Я просто смотрю»."
+          },
+          {
+            question: "«How did you get here?»",
+            translation: "«Как вы добрались сюда?»",
+            options: [
+              "By bus.",
+              "I am twenty years old.",
+              "It costs five dollars.",
+              "Yes, I like it."
+            ],
+            correct: "By bus.",
+            correctTranslation: "«На автобусе.»",
+            explanation: "На вопрос о способе передвижения («How did you get here?») логично ответить: «By bus» — «На автобусе»."
+          },
+          {
+            question: "«What is your favourite season?»",
+            translation: "«Какое ваше любимое время года?»",
+            options: [
+              "I like autumn most.",
+              "I am a student.",
+              "My name is Anna.",
+              "The bus is late."
+            ],
+            correct: "I like autumn most.",
+            correctTranslation: "«Больше всего я люблю осень.»",
+            explanation: "На вопрос о любимом времени года логично ответить: «I like autumn most» — «Больше всего я люблю осень»."
+          },
+          {
+            question: "«Is it far from here?»",
+            translation: "«Это далеко отсюда?»",
+            options: [
+              "No, it is only five minutes on foot.",
+              "I am fine, thank you.",
+              "She has a cat.",
+              "The tea is cold."
+            ],
+            correct: "No, it is only five minutes on foot.",
+            correctTranslation: "«Нет, всего пять минут пешком.»",
+            explanation: "На вопрос о расстоянии («Is it far from here?») логично ответить: «No, it is only five minutes on foot» — «Нет, всего пять минут пешком»."
+          },
+          {
+            question: "«What did you have for breakfast?»",
+            translation: "«Что вы ели на завтрак?»",
+            options: [
+              "I had eggs and toast.",
+              "I am going to the park.",
+              "The car is blue.",
+              "I have two brothers."
+            ],
+            correct: "I had eggs and toast.",
+            correctTranslation: "«Я ел яйца и тосты.»",
+            explanation: "На вопрос о завтраке («What did you have for breakfast?») логично ответить: «I had eggs and toast» — «Я ел яйца и тосты»."
+          },
+          {
+            question: "«Do you mind if I open the window?»",
+            translation: "«Вы не против, если я открою окно?»",
+            options: [
+              "Not at all, please do.",
+              "I am sorry to hear that.",
+              "The table is round.",
+              "I like blue colour."
+            ],
+            correct: "Not at all, please do.",
+            correctTranslation: "«Совсем нет, пожалуйста, открывайте.»",
+            explanation: "На вежливый вопрос «Do you mind if...?» логично ответить: «Not at all, please do» — «Совсем нет, пожалуйста, открывайте»."
+          },
+          {
+            question: "«When does the shop open?»",
+            translation: "«Когда открывается магазин?»",
+            options: [
+              "At nine in the morning.",
+              "I bought some bread.",
+              "It is my brother's book.",
+              "She is very kind."
+            ],
+            correct: "At nine in the morning.",
+            correctTranslation: "«В девять утра.»",
+            explanation: "На вопрос о времени открытия («When does the shop open?») логично ответить: «At nine in the morning» — «В девять утра»."
+          }
+        ];
 
-  // --- Формат 2: Логика живого диалога (выбрать правильный ответ на реплику без перевода подсказок) ---
-  {
-    type: "dialogue",
-    prompt: "Выберите наиболее логичный ответ на реплику собеседника:\n«Excuse me, could you tell me the way to the railway station?»",
-    speechEn: "Excuse me, could you tell me the way to the railway station?",
-    options: [
-      "Go straight ahead and turn left at the bridge.",
-      "The weather is very warm today.",
-      "I usually drink coffee without sugar.",
-      "My train leaves tomorrow morning."
-    ],
-    correct: 0,
-    explanation: "Вопрос: «Извините, не подскажете дорогу к железнодорожному вокзалу?». Правильный ответ: «Идите прямо и поверните налево у моста»."
-  },
-  {
-    type: "dialogue",
-    prompt: "Выберите наиболее логичный ответ на реплику собеседника:\n«How are you feeling today?»",
-    speechEn: "How are you feeling today?",
-    options: [
-      "Much better, thank you for asking!",
-      "It is half past four now.",
-      "Yes, I have a return ticket.",
-      "The museum is closed on Mondays."
-    ],
-    correct: 0,
-    explanation: "Вопрос: «Как вы себя сегодня чувствуете?». Правильный ответ: «Намного лучше, спасибо, что спросили!»."
-  },
-  {
-    type: "dialogue",
-    prompt: "Выберите наиболее логичный ответ на реплику кассира:\n«Would you like to pay by card or in cash?»",
-    speechEn: "Would you like to pay by card or in cash?",
-    options: [
-      "By card, please.",
-      "I am looking for a post office.",
-      "Nice to meet you too.",
-      "It costs twenty dollars."
-    ],
-    correct: 0,
-    explanation: "Вопрос: «Вы хотите оплатить картой или наличными?». Правильный ответ: «Картой, пожалуйста»."
-  },
-  {
-    type: "dialogue",
-    prompt: "Выберите наиболее логичный ответ на реплику собеседника:\n«What time does the concert start?»",
-    speechEn: "What time does the concert start?",
-    options: [
-      "At seven o'clock in the evening.",
-      "In the center of the city.",
-      "Yes, I enjoy classical music.",
-      "Two tickets in the third row."
-    ],
-    correct: 0,
-    explanation: "Вопрос: «Во сколько начинается концерт?». Правильный ответ: «В семь часов вечера»."
-  },
-  {
-    type: "dialogue",
-    prompt: "Выберите наиболее логичный ответ на реплику официанта:\n«Are you ready to order?»",
-    speechEn: "Are you ready to order?",
-    options: [
-      "Yes, I would like the vegetable soup, please.",
-      "The bill was very small.",
-      "I forgot my umbrella at home.",
-      "Turn right after the traffic light."
-    ],
-    correct: 0,
-    explanation: "Вопрос: «Вы готовы сделать заказ?». Правильный ответ: «Да, я бы хотел овощной суп, пожалуйста»."
-  },
-  {
-    type: "dialogue",
-    prompt: "Выберите наиболее логичный ответ на реплику собеседника:\n«Thank you so much for your help!»",
-    speechEn: "Thank you so much for your help!",
-    options: [
-      "You are very welcome! Happy to help.",
-      "I don't know where the pharmacy is.",
-      "Please speak a little slower.",
-      "It is raining heavily outside."
-    ],
-    correct: 0,
-    explanation: "Фраза: «Большое спасибо за вашу помощь!». Вежливый ответ: «Пожалуйста (не за что)! Рад помочь»."
-  },
-  {
-    type: "dialogue",
-    prompt: "Выберите наиболее логичный ответ на реплику собеседника:\n«What is the weather like outside?»",
-    speechEn: "What is the weather like outside?",
-    options: [
-      "It is sunny, but a little windy.",
-      "I prefer walking in the evening.",
-      "Autumn is my favorite season.",
-      "Take the second bus on the left."
-    ],
-    correct: 0,
-    explanation: "Вопрос: «Какая сейчас погода на улице?». Правильный ответ: «Солнечно, но немного ветрено»."
-  },
-  {
-    type: "dialogue",
+        var HARD_ENGLISH_BANK = [
+          // --- Формат 1: Вставить пропущенное слово (грамматика, предлоги и лексика в контексте) ---
+          {
+            type: "fill",
+            prompt: "Вставьте пропущенное слово:\n«I usually drink green tea ___ the morning.»\n(Я обычно пью зеленый чай утром)",
+            speechEn: "I usually drink green tea in the morning.",
+            options: ["in", "on", "at", "under"],
+            correct: 0,
+            explanation: "Со временем суток (утром, днем, вечером) в английском всегда используется предлог «in»: in the morning, in the afternoon, in the evening."
+          },
+          {
+            type: "fill",
+            prompt: "Вставьте пропущенное слово:\n«The train arrives ___ five o'clock.»\n(Поезд прибывает в пять часов)",
+            speechEn: "The train arrives at five o'clock.",
+            options: ["at", "in", "on", "for"],
+            correct: 0,
+            explanation: "С точным временем по часам всегда ставится предлог «at» (at 5 o'clock, at noon)."
+          },
+          {
+            type: "fill",
+            prompt: "Вставьте пропущенное слово:\n«Take an ___, it is raining outside.»\n(Возьми зонт, на улице идет дождь)",
+            speechEn: "Take an umbrella, it is raining outside.",
+            options: ["umbrella", "envelope", "armchair", "island"],
+            correct: 0,
+            explanation: "«Umbrella» — зонт (артикль «an» перед гласной буквой также служит подсказкой)."
+          },
+          {
+            type: "fill",
+            prompt: "Вставьте пропущенное слово:\n«My grandchildren are coming to visit us ___ Sunday.»\n(Мои внуки приедут навестить нас в воскресенье)",
+            speechEn: "My grandchildren are coming to visit us on Sunday.",
+            options: ["on", "in", "at", "by"],
+            correct: 0,
+            explanation: "С днями недели в английском языке всегда используется предлог «on» (on Monday, on Sunday)."
+          },
+          {
+            type: "fill",
+            prompt: "Вставьте пропущенное слово:\n«Could you ___ the window, please? It is very hot here.»\n(Не могли бы вы открыть окно, пожалуйста? Здесь очень жарко)",
+            speechEn: "Could you open the window, please? It is very hot here.",
+            options: ["open", "close", "wash", "paint"],
+            correct: 0,
+            explanation: "По смыслу (раз в комнате жарко — «very hot») нужно попросить открыть («open») окно."
+          },
+          {
+            type: "fill",
+            prompt: "Вставьте пропущенное слово:\n«Yesterday we ___ to the theatre with our friends.»\n(Вчера мы ходили в театр с нашими друзьями)",
+            speechEn: "Yesterday we went to the theatre with our friends.",
+            options: ["went", "go", "will go", "going"],
+            correct: 0,
+            explanation: "Слово «Yesterday» (вчера) указывает на прошедшее время. Глагол «go» (идти) в прошедшем времени имеет форму «went»."
+          },
+          {
+            type: "fill",
+            prompt: "Вставьте пропущенное слово:\n«I need to buy some medicine at the ___.»\n(Мне нужно купить лекарство в аптеке)",
+            speechEn: "I need to buy some medicine at the pharmacy.",
+            options: ["pharmacy", "bakery", "library", "station"],
+            correct: 0,
+            explanation: "«Pharmacy» — аптека (bakery — пекарня, library — библиотека, station — вокзал)."
+          },
+          {
+            type: "fill",
+            prompt: "Вставьте пропущенное слово:\n«She is much ___ than her younger sister.»\n(Она намного выше, чем ее младшая сестра)",
+            speechEn: "She is much taller than her younger sister.",
+            options: ["taller", "tall", "tallest", "more tall"],
+            correct: 0,
+            explanation: "При сравнении двух людей («than» — чем) к короткому прилагательному «tall» добавляется окончание «-er» -> «taller»."
+          },
+          {
+            type: "fill",
+            prompt: "Вставьте пропущенное слово:\n«Please speak louder, I cannot ___ you very well.»\n(Пожалуйста, говорите громче, я не очень хорошо вас слышу)",
+            speechEn: "Please speak louder, I cannot hear you very well.",
+            options: ["hear", "listen", "look", "watch"],
+            correct: 0,
+            explanation: "«Hear» — слышать физически (а «listen» — прислушиваться, требует предлога «to»)."
+          },
+          {
+            type: "fill",
+            prompt: "Вставьте пропущенное слово:\n«There are many beautiful trees ___ the park.»\n(В парке много красивых деревьев)",
+            speechEn: "There are many beautiful trees in the park.",
+            options: ["in", "on", "to", "from"],
+            correct: 0,
+            explanation: "Внутри ограниченного пространства (в парке, в саду, в комнате) используется предлог «in»."
+          },
+          {
+            type: "fill",
+            prompt: "Вставьте пропущенное слово:\n«I forgot my ___ at home, so I cannot read the small print.»\n(Я забыл свои очки дома, поэтому не могу прочитать мелкий шрифт)",
+            speechEn: "I forgot my glasses at home, so I cannot read the small print.",
+            options: ["glasses", "gloves", "keys", "shoes"],
+            correct: 0,
+            explanation: "«Glasses» — очки (gloves — перчатки, keys — ключи, shoes — туфли)."
+          },
+          {
+            type: "fill",
+            prompt: "Вставьте пропущенное слово:\n«How ___ apples do we need for the pie?»\n(Сколько яблок нам нужно для пирога?)",
+            speechEn: "How many apples do we need for the pie?",
+            options: ["many", "much", "long", "often"],
+            correct: 0,
+            explanation: "С исчисляемыми предметами, которые можно посчитать поштучно («apples» — яблоки), используется «How many»."
+          },
+          {
+            type: "fill",
+            prompt: "Вставьте пропущенное слово:\n«How ___ sugar do you put in your coffee?»\n(Сколько сахара вы кладете в свой кофе?)",
+            speechEn: "How much sugar do you put in your coffee?",
+            options: ["much", "many", "few", "tall"],
+            correct: 0,
+            explanation: "Сахар («sugar») — неисчисляемое вещество, поэтому для вопроса «сколько?» используется «How much»."
+          },
+          {
+            type: "fill",
+            prompt: "Вставьте пропущенное слово:\n«Turn right at the corner and walk ___ until you see the bank.»\n(Поверните направо на углу и идите прямо, пока не увидите банк)",
+            speechEn: "Turn right at the corner and walk straight until you see the bank.",
+            options: ["straight", "heavy", "quiet", "round"],
+            correct: 0,
+            explanation: "«Walk straight» — идти прямо (полезная фраза для ориентирования в городе)."
+          },
+          {
+            type: "fill",
+            prompt: "Вставьте пропущенное слово:\n«We usually have dinner ___ 7 PM.»\n(Мы обычно ужинаем в 7 часов вечера)",
+            speechEn: "We usually have dinner at 7 PM.",
+            options: ["at", "on", "in", "of"],
+            correct: 0,
+            explanation: "Перед точным указанием времени на часах («7 PM») ставится предлог «at»."
+          },
+
+          // --- Формат 2: Логика живого диалога (выбрать правильный ответ на реплику без перевода подсказок) ---
+          {
+            type: "dialogue",
+            prompt: "Выберите наиболее логичный ответ на реплику собеседника:\n«Excuse me, could you tell me the way to the railway station?»",
+            speechEn: "Excuse me, could you tell me the way to the railway station?",
+            options: [
+              "Go straight ahead and turn left at the bridge.",
+              "The weather is very warm today.",
+              "I usually drink coffee without sugar.",
+              "My train leaves tomorrow morning."
+            ],
+            correct: 0,
+            explanation: "Вопрос: «Извините, не подскажете дорогу к железнодорожному вокзалу?». Правильный ответ: «Идите прямо и поверните налево у моста»."
+          },
+          {
+            type: "dialogue",
+            prompt: "Выберите наиболее логичный ответ на реплику собеседника:\n«How are you feeling today?»",
+            speechEn: "How are you feeling today?",
+            options: [
+              "Much better, thank you for asking!",
+              "It is half past four now.",
+              "Yes, I have a return ticket.",
+              "The museum is closed on Mondays."
+            ],
+            correct: 0,
+            explanation: "Вопрос: «Как вы себя сегодня чувствуете?». Правильный ответ: «Намного лучше, спасибо, что спросили!»."
+          },
+          {
+            type: "dialogue",
+            prompt: "Выберите наиболее логичный ответ на реплику кассира:\n«Would you like to pay by card or in cash?»",
+            speechEn: "Would you like to pay by card or in cash?",
+            options: [
+              "By card, please.",
+              "I am looking for a post office.",
+              "Nice to meet you too.",
+              "It costs twenty dollars."
+            ],
+            correct: 0,
+            explanation: "Вопрос: «Вы хотите оплатить картой или наличными?». Правильный ответ: «Картой, пожалуйста»."
+          },
+          {
+            type: "dialogue",
+            prompt: "Выберите наиболее логичный ответ на реплику собеседника:\n«What time does the concert start?»",
+            speechEn: "What time does the concert start?",
+            options: [
+              "At seven o'clock in the evening.",
+              "In the center of the city.",
+              "Yes, I enjoy classical music.",
+              "Two tickets in the third row."
+            ],
+            correct: 0,
+            explanation: "Вопрос: «Во сколько начинается концерт?». Правильный ответ: «В семь часов вечера»."
+          },
+          {
+            type: "dialogue",
+            prompt: "Выберите наиболее логичный ответ на реплику официанта:\n«Are you ready to order?»",
+            speechEn: "Are you ready to order?",
+            options: [
+              "Yes, I would like the vegetable soup, please.",
+              "The bill was very small.",
+              "I forgot my umbrella at home.",
+              "Turn right after the traffic light."
+            ],
+            correct: 0,
+            explanation: "Вопрос: «Вы готовы сделать заказ?». Правильный ответ: «Да, я бы хотел овощной суп, пожалуйста»."
+          },
+          {
+            type: "dialogue",
+            prompt: "Выберите наиболее логичный ответ на реплику собеседника:\n«Thank you so much for your help!»",
+            speechEn: "Thank you so much for your help!",
+            options: [
+              "You are very welcome! Happy to help.",
+              "I don't know where the pharmacy is.",
+              "Please speak a little slower.",
+              "It is raining heavily outside."
+            ],
+            correct: 0,
+            explanation: "Фраза: «Большое спасибо за вашу помощь!». Вежливый ответ: «Пожалуйста (не за что)! Рад помочь»."
+          },
+          {
+            type: "dialogue",
+            prompt: "Выберите наиболее логичный ответ на реплику собеседника:\n«What is the weather like outside?»",
+            speechEn: "What is the weather like outside?",
+            options: [
+              "It is sunny, but a little windy.",
+              "I prefer walking in the evening.",
+              "Autumn is my favorite season.",
+              "Take the second bus on the left."
+            ],
+            correct: 0,
+            explanation: "Вопрос: «Какая сейчас погода на улице?». Правильный ответ: «Солнечно, но немного ветрено»."
+          },
+          {
+            type: "dialogue",
 prompt: "Выберите наиболее логичный ответ на реплику собеседника:\n«How long does it take to get to the airport?»",
 speechEn: "How long does it take to get to the airport?",
 options: [
